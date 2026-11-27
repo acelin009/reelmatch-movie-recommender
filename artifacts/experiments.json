@@ -1,0 +1,1818 @@
+{
+  "generated_at_utc": "2026-11-27T04:06:28+00:00",
+  "runtime_seconds": 184.5,
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.1",
+    "implicit": "0.7.3",
+    "faiss": "1.16.0",
+    "cpu_threads_used": 1
+  },
+  "dataset": {
+    "name": "MovieLens ml-latest-small (GroupLens)",
+    "users": 610,
+    "movies": 9742,
+    "ratings": 100836
+  },
+  "protocol": {
+    "k": 10,
+    "like_threshold": 4.0,
+    "split": "Per user, chronological: oldest ~60% train, next ~20% validation, newest ~20% test (ceil(0.2n) each). Ties in timestamp broken by movieId.",
+    "tuning": "All hyperparameters and hybrid weights were chosen by validation Recall@10 (fit on train, score validation). The test split was used for one final evaluation (fit on train+validation).",
+    "candidates": "Every catalog movie except those the user rated in the history (any star rating).",
+    "relevance": "A held-out rating >= 4 stars. Users with no relevant held-out movie are excluded.",
+    "metrics": {
+      "recall@10": "hits in top 10 / number of relevant held-out movies, averaged over users (macro). Capped at 10/|relevant| for users with many relevant movies.",
+      "precision@10": "hits in top 10 / 10, macro-averaged.",
+      "ndcg@10": "Binary-relevance NDCG with 1/log2(rank+1) gains, normalised by the best possible list.",
+      "hit_rate@10": "Share of users with at least one hit in the top 10.",
+      "coverage@10": "Distinct movies recommended to any evaluation user / catalog size.",
+      "intra_list_diversity": "Mean pairwise (1 - Jaccard) genre distance within each user's top 10, then averaged over users.",
+      "popularity_percentile": "Mean percentile (0-100) of recommended movies' training-like counts. 100 = most popular; lower means less popularity-biased.",
+      "recall_ci95": "95% percentile bootstrap over users (2000 resamples)."
+    },
+    "caveats": [
+      "Per-user chronological splits still let a user's test period overlap in calendar time with other users' training ratings (mild time leakage). See global_time_split.",
+      "MovieLens small is a development dataset; 610 users is a small sample, so differences of ~1 point are often within noise.",
+      "Offline accuracy on past ratings is not the same as users enjoying recommendations.",
+      "Movie metadata (title/genres) for the whole catalog is visible to content features; no ratings leak through it."
+    ]
+  },
+  "split_sizes": {
+    "train": 60002,
+    "validation": 20417,
+    "test": 20417,
+    "validation_eval_users": 598,
+    "test_eval_users": 592
+  },
+  "chosen": {
+    "content_features": "title_genres",
+    "knn_shrink": 0,
+    "als": {
+      "factors": 32,
+      "regularization": 0.1,
+      "alpha": 1.0,
+      "iterations": 30
+    },
+    "hybrid_weights": {
+      "als": 1.0,
+      "popularity": 0.25,
+      "content": 0.25,
+      "item_knn": 1.0
+    }
+  },
+  "tuning": {
+    "popularity": [
+      {
+        "config": {},
+        "val_recall": 0.06976887871742589
+      }
+    ],
+    "content": [
+      {
+        "config": {
+          "features": "title_genres"
+        },
+        "val_recall": 0.0153299400947123
+      },
+      {
+        "config": {
+          "features": "genres_decade"
+        },
+        "val_recall": 0.012513204064264828
+      },
+      {
+        "config": {
+          "features": "genres"
+        },
+        "val_recall": 0.005316231677946812
+      }
+    ],
+    "item_knn": [
+      {
+        "config": {
+          "shrink": 0
+        },
+        "val_recall": 0.11293657466066684
+      },
+      {
+        "config": {
+          "shrink": 5
+        },
+        "val_recall": 0.10761750065581797
+      },
+      {
+        "config": {
+          "shrink": 10
+        },
+        "val_recall": 0.10306306708943863
+      },
+      {
+        "config": {
+          "shrink": 25
+        },
+        "val_recall": 0.09696018908810801
+      },
+      {
+        "config": {
+          "shrink": 50
+        },
+        "val_recall": 0.09518572880777652
+      },
+      {
+        "config": {
+          "shrink": 100
+        },
+        "val_recall": 0.09404167109879268
+      }
+    ],
+    "als": [
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 0.1,
+          "alpha": 1.0,
+          "iterations": 30
+        },
+        "val_recall": 0.11224114737513947
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "iterations": 30
+        },
+        "val_recall": 0.11167963680056861
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 1.0,
+          "alpha": 1.0,
+          "iterations": 30
+        },
+        "val_recall": 0.11149573601738348
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 1.0,
+          "alpha": 1.0,
+          "iterations": 30
+        },
+        "val_recall": 0.1108905108409478
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 1.0,
+          "alpha": 1.0,
+          "iterations": 15
+        },
+        "val_recall": 0.11071110389006955
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "iterations": 15
+        },
+        "val_recall": 0.10933136836167806
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 0.1,
+          "alpha": 1.0,
+          "iterations": 15
+        },
+        "val_recall": 0.10931531914865666
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 0.1,
+          "alpha": 1.0,
+          "iterations": 30
+        },
+        "val_recall": 0.10894663497707416
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 1.0,
+          "alpha": 1.0,
+          "iterations": 15
+        },
+        "val_recall": 0.10851449583687726
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "iterations": 30
+        },
+        "val_recall": 0.10850559153108397
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 0.1,
+          "alpha": 1.0,
+          "iterations": 15
+        },
+        "val_recall": 0.10674903948232886
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 1.0,
+          "alpha": 10.0,
+          "iterations": 30
+        },
+        "val_recall": 0.10660825416977865
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 1.0,
+          "alpha": 10.0,
+          "iterations": 15
+        },
+        "val_recall": 0.1062956056457478
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "iterations": 15
+        },
+        "val_recall": 0.10608624692456096
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 0.01,
+          "alpha": 10.0,
+          "iterations": 15
+        },
+        "val_recall": 0.10484351026881211
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 1.0,
+          "alpha": 10.0,
+          "iterations": 30
+        },
+        "val_recall": 0.10464593298332615
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 0.1,
+          "alpha": 10.0,
+          "iterations": 15
+        },
+        "val_recall": 0.10459138154574474
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 0.01,
+          "alpha": 10.0,
+          "iterations": 30
+        },
+        "val_recall": 0.10451805986697502
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 0.1,
+          "alpha": 10.0,
+          "iterations": 30
+        },
+        "val_recall": 0.10450119769563447
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 0.1,
+          "alpha": 10.0,
+          "iterations": 30
+        },
+        "val_recall": 0.10448664109315062
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 1.0,
+          "alpha": 10.0,
+          "iterations": 15
+        },
+        "val_recall": 0.1040192385064404
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 0.01,
+          "alpha": 10.0,
+          "iterations": 30
+        },
+        "val_recall": 0.10379584563315511
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 0.01,
+          "alpha": 10.0,
+          "iterations": 15
+        },
+        "val_recall": 0.10283384261777126
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 0.1,
+          "alpha": 10.0,
+          "iterations": 15
+        },
+        "val_recall": 0.10155307641283445
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 1.0,
+          "alpha": 40.0,
+          "iterations": 15
+        },
+        "val_recall": 0.10002521237277062
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 1.0,
+          "alpha": 40.0,
+          "iterations": 30
+        },
+        "val_recall": 0.09997189948964486
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 0.1,
+          "alpha": 40.0,
+          "iterations": 15
+        },
+        "val_recall": 0.09817522163482065
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 0.1,
+          "alpha": 40.0,
+          "iterations": 15
+        },
+        "val_recall": 0.09769253303230381
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 0.1,
+          "alpha": 40.0,
+          "iterations": 30
+        },
+        "val_recall": 0.09758262409435456
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 0.01,
+          "alpha": 40.0,
+          "iterations": 15
+        },
+        "val_recall": 0.0973537778771228
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 0.01,
+          "alpha": 40.0,
+          "iterations": 30
+        },
+        "val_recall": 0.09707860852621134
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 1.0,
+          "alpha": 40.0,
+          "iterations": 30
+        },
+        "val_recall": 0.09703872581915551
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 0.1,
+          "alpha": 40.0,
+          "iterations": 30
+        },
+        "val_recall": 0.09628200388845806
+      },
+      {
+        "config": {
+          "factors": 64,
+          "regularization": 0.01,
+          "alpha": 40.0,
+          "iterations": 30
+        },
+        "val_recall": 0.09603579560519873
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 0.01,
+          "alpha": 40.0,
+          "iterations": 15
+        },
+        "val_recall": 0.09558665375990677
+      },
+      {
+        "config": {
+          "factors": 32,
+          "regularization": 1.0,
+          "alpha": 40.0,
+          "iterations": 15
+        },
+        "val_recall": 0.09550848089509767
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 1.0,
+          "alpha": 10.0,
+          "iterations": 15
+        },
+        "val_recall": 0.09257613753227353
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 1.0,
+          "alpha": 1.0,
+          "iterations": 15
+        },
+        "val_recall": 0.09219147351437401
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 1.0,
+          "alpha": 40.0,
+          "iterations": 15
+        },
+        "val_recall": 0.09139919588530215
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 10.0,
+          "iterations": 15
+        },
+        "val_recall": 0.0908510595376104
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 1.0,
+          "alpha": 1.0,
+          "iterations": 30
+        },
+        "val_recall": 0.09074955731744552
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 0.1,
+          "alpha": 40.0,
+          "iterations": 15
+        },
+        "val_recall": 0.09059310471072732
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 0.1,
+          "alpha": 10.0,
+          "iterations": 15
+        },
+        "val_recall": 0.09049599205477718
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 10.0,
+          "iterations": 30
+        },
+        "val_recall": 0.09031208964370498
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 0.1,
+          "alpha": 10.0,
+          "iterations": 30
+        },
+        "val_recall": 0.08943492335221596
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 1.0,
+          "alpha": 10.0,
+          "iterations": 30
+        },
+        "val_recall": 0.08899358467975246
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 40.0,
+          "iterations": 15
+        },
+        "val_recall": 0.08884129883134495
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 40.0,
+          "iterations": 30
+        },
+        "val_recall": 0.08852748170149827
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 0.1,
+          "alpha": 40.0,
+          "iterations": 30
+        },
+        "val_recall": 0.08820106743334535
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 1.0,
+          "alpha": 40.0,
+          "iterations": 30
+        },
+        "val_recall": 0.08789369952132184
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 0.1,
+          "alpha": 1.0,
+          "iterations": 15
+        },
+        "val_recall": 0.08782355278140674
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 0.1,
+          "alpha": 1.0,
+          "iterations": 30
+        },
+        "val_recall": 0.08700248219783621
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "iterations": 15
+        },
+        "val_recall": 0.08657781106840823
+      },
+      {
+        "config": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "iterations": 30
+        },
+        "val_recall": 0.08606951217927811
+      }
+    ],
+    "hybrid": [
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.25,
+          "content": 0.25,
+          "item_knn": 1.0
+        },
+        "val_recall": 0.11895889560995261
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.1,
+          "content": 0,
+          "item_knn": 1.0
+        },
+        "val_recall": 0.11817915297297982
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.1,
+          "content": 0.25,
+          "item_knn": 1.0
+        },
+        "val_recall": 0.11795135607110367
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.1,
+          "content": 0.1,
+          "item_knn": 1.0
+        },
+        "val_recall": 0.11770487314469734
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.25,
+          "content": 0.1,
+          "item_knn": 1.0
+        },
+        "val_recall": 0.11753957927037724
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.25,
+          "content": 0,
+          "item_knn": 1.0
+        },
+        "val_recall": 0.11699546704333323
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0,
+          "content": 0,
+          "item_knn": 1.0
+        },
+        "val_recall": 0.11646277407347899
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0,
+          "content": 0.25,
+          "item_knn": 1.0
+        },
+        "val_recall": 0.11641924456690506
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.1,
+          "content": 0,
+          "item_knn": 0.5
+        },
+        "val_recall": 0.11636434468085384
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0,
+          "content": 0.1,
+          "item_knn": 1.0
+        },
+        "val_recall": 0.11605380588373751
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.1,
+          "content": 0.1,
+          "item_knn": 0.5
+        },
+        "val_recall": 0.11566439372768196
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0,
+          "content": 0.25,
+          "item_knn": 0.5
+        },
+        "val_recall": 0.11535443661046715
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.1,
+          "content": 0,
+          "item_knn": 0.25
+        },
+        "val_recall": 0.1149567009465182
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.25,
+          "content": 0.25,
+          "item_knn": 0.5
+        },
+        "val_recall": 0.11472897431405091
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0,
+          "content": 0,
+          "item_knn": 0.5
+        },
+        "val_recall": 0.11458919708919477
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.25,
+          "content": 0.1,
+          "item_knn": 0.5
+        },
+        "val_recall": 0.11455573967154954
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.1,
+          "content": 0.25,
+          "item_knn": 0.5
+        },
+        "val_recall": 0.1144220967883357
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.25,
+          "content": 0,
+          "item_knn": 0.5
+        },
+        "val_recall": 0.11437969273887663
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.5,
+          "content": 0.1,
+          "item_knn": 1.0
+        },
+        "val_recall": 0.11432114654748547
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0,
+          "content": 0.1,
+          "item_knn": 0.5
+        },
+        "val_recall": 0.11425422502939356
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0,
+          "content": 0.1,
+          "item_knn": 0.25
+        },
+        "val_recall": 0.11416995784203426
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.5,
+          "content": 0.25,
+          "item_knn": 1.0
+        },
+        "val_recall": 0.11411515983773117
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.1,
+          "content": 0.1,
+          "item_knn": 0.25
+        },
+        "val_recall": 0.11401990487171466
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0,
+          "content": 0.25,
+          "item_knn": 0.25
+        },
+        "val_recall": 0.11390001420031723
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.25,
+          "content": 0,
+          "item_knn": 0
+        },
+        "val_recall": 0.11385029640836063
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0,
+          "content": 0,
+          "item_knn": 0.25
+        },
+        "val_recall": 0.11382895107112438
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.25,
+          "content": 0,
+          "item_knn": 0.25
+        },
+        "val_recall": 0.11344398644692229
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.1,
+          "content": 0.25,
+          "item_knn": 0.25
+        },
+        "val_recall": 0.11342595683914211
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0,
+          "content": 0.25,
+          "item_knn": 0
+        },
+        "val_recall": 0.11306423448305337
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.1,
+          "content": 0.1,
+          "item_knn": 0
+        },
+        "val_recall": 0.11303212280079347
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.5,
+          "content": 0,
+          "item_knn": 1.0
+        },
+        "val_recall": 0.11296584255460078
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.5,
+          "content": 0.25,
+          "item_knn": 0.5
+        },
+        "val_recall": 0.11276738369559457
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0,
+          "content": 0,
+          "item_knn": 0
+        },
+        "val_recall": 0.1127288492367528
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.25,
+          "content": 0.25,
+          "item_knn": 0.25
+        },
+        "val_recall": 0.11269470033255356
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.1,
+          "content": 0,
+          "item_knn": 0
+        },
+        "val_recall": 0.11264988121161011
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.5,
+          "content": 0.25,
+          "item_knn": 0.25
+        },
+        "val_recall": 0.1124534095148795
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.25,
+          "content": 0.25,
+          "item_knn": 0
+        },
+        "val_recall": 0.1123768393155998
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.25,
+          "content": 0.1,
+          "item_knn": 0.25
+        },
+        "val_recall": 0.1123393853231247
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.5,
+          "content": 0.1,
+          "item_knn": 0.5
+        },
+        "val_recall": 0.11183774822847471
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.1,
+          "content": 0.25,
+          "item_knn": 0
+        },
+        "val_recall": 0.11167634365562647
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0,
+          "content": 0.1,
+          "item_knn": 0
+        },
+        "val_recall": 0.11155603718546535
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.25,
+          "content": 0.1,
+          "item_knn": 0
+        },
+        "val_recall": 0.1114224038692325
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.5,
+          "content": 0,
+          "item_knn": 0.5
+        },
+        "val_recall": 0.11132363974786176
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.5,
+          "content": 0.25,
+          "item_knn": 0
+        },
+        "val_recall": 0.11023131361409495
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.5,
+          "content": 0.1,
+          "item_knn": 0.25
+        },
+        "val_recall": 0.10999691744904902
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.5,
+          "content": 0,
+          "item_knn": 0.25
+        },
+        "val_recall": 0.10984021340218478
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.5,
+          "content": 0,
+          "item_knn": 0
+        },
+        "val_recall": 0.10915399939191744
+      },
+      {
+        "config": {
+          "als": 1.0,
+          "popularity": 0.5,
+          "content": 0.1,
+          "item_knn": 0
+        },
+        "val_recall": 0.10910001165367283
+      }
+    ]
+  },
+  "test": {
+    "users_evaluated": 592,
+    "history_ratings": 80419,
+    "test_ratings": 20417,
+    "eval_users_with_no_history_likes": 2,
+    "systems": {
+      "popularity": {
+        "recall": 0.049161947135275955,
+        "precision": 0.060810810810810814,
+        "ndcg": 0.07940758651196608,
+        "hit": 0.3260135135135135,
+        "diversity": 0.775811087061087,
+        "pop_pct": 99.8906957394368,
+        "coverage": 0.009238349414904538,
+        "recall_ci95": [
+          0.041119893060550465,
+          0.05743567962179012
+        ]
+      },
+      "content": {
+        "recall": 0.014044876040317372,
+        "precision": 0.012162162162162163,
+        "ndcg": 0.016292718442475297,
+        "hit": 0.1097972972972973,
+        "diversity": 0.46993306503723176,
+        "pop_pct": 61.18998752091382,
+        "coverage": 0.09351262574420037,
+        "recall_ci95": [
+          0.009761996376653584,
+          0.019200419407474557
+        ]
+      },
+      "item_knn": {
+        "recall": 0.0830761692091387,
+        "precision": 0.08851351351351353,
+        "ndcg": 0.10977399838485505,
+        "hit": 0.4594594594594595,
+        "diversity": 0.786049611570445,
+        "pop_pct": 98.3912877907624,
+        "coverage": 0.05224799835762677,
+        "recall_ci95": [
+          0.07145059597476414,
+          0.09452765323535205
+        ]
+      },
+      "als": {
+        "recall": 0.09141274283290776,
+        "precision": 0.09121621621621621,
+        "ndcg": 0.11871572888367178,
+        "hit": 0.4864864864864865,
+        "diversity": 0.7885952646369313,
+        "pop_pct": 99.05233381889961,
+        "coverage": 0.05050297680147814,
+        "recall_ci95": [
+          0.07906285776622664,
+          0.10448793153537704
+        ]
+      },
+      "hybrid": {
+        "recall": 0.09309077062211867,
+        "precision": 0.09493243243243243,
+        "ndcg": 0.1234181659651306,
+        "hit": 0.4814189189189189,
+        "diversity": 0.7870586725795059,
+        "pop_pct": 99.34315984313552,
+        "coverage": 0.038390474235269964,
+        "recall_ci95": [
+          0.08037461642130551,
+          0.10631807650736176
+        ]
+      },
+      "als_fold_in": {
+        "recall": 0.09143033969647987,
+        "precision": 0.09155405405405406,
+        "ndcg": 0.11913354069064092,
+        "hit": 0.48817567567567566,
+        "diversity": 0.7881082001915335,
+        "pop_pct": 99.05243180249188,
+        "coverage": 0.05050297680147814,
+        "recall_ci95": [
+          0.07899461203142172,
+          0.10445702497348042
+        ]
+      },
+      "v1_als_untuned": {
+        "recall": 0.08228728141043554,
+        "precision": 0.07500000000000001,
+        "ndcg": 0.0977465259690219,
+        "hit": 0.4341216216216216,
+        "diversity": 0.7968057478474145,
+        "pop_pct": 97.97529857223098,
+        "coverage": 0.07996304660234038,
+        "recall_ci95": [
+          0.0711163091242509,
+          0.09545594161198888
+        ]
+      },
+      "v1_content": {
+        "recall": 0.014044876040317372,
+        "precision": 0.012162162162162163,
+        "ndcg": 0.016292718442475297,
+        "hit": 0.1097972972972973,
+        "diversity": 0.4700794614336281,
+        "pop_pct": 61.122177178795276,
+        "coverage": 0.0934099774173681,
+        "recall_ci95": [
+          0.009761996376653584,
+          0.019200419407474557
+        ]
+      }
+    },
+    "by_bucket": {
+      "1-20": {
+        "users": 79,
+        "recall": {
+          "popularity": 0.07489451476793248,
+          "content": 0.0,
+          "item_knn": 0.11962025316455695,
+          "als": 0.12046413502109705,
+          "hybrid": 0.12299578059071732,
+          "als_fold_in": 0.12046413502109705,
+          "v1_als_untuned": 0.11075949367088607,
+          "v1_content": 0.0
+        },
+        "recall_ci95": {
+          "popularity": [
+            0.041344936708860754,
+            0.11435654008438811
+          ],
+          "content": [
+            0.0,
+            0.0
+          ],
+          "item_knn": [
+            0.07510548523206752,
+            0.16921413502109697
+          ],
+          "als": [
+            0.07319092827004219,
+            0.16962552742616033
+          ],
+          "hybrid": [
+            0.07594409282700422,
+            0.17322784810126574
+          ],
+          "als_fold_in": [
+            0.07319092827004219,
+            0.16962552742616033
+          ],
+          "v1_als_untuned": [
+            0.06814345991561183,
+            0.15571729957805897
+          ],
+          "v1_content": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "21-50": {
+        "users": 191,
+        "recall": {
+          "popularity": 0.0613817683189411,
+          "content": 0.029512590376464726,
+          "item_knn": 0.11699417510935833,
+          "als": 0.13593394679782114,
+          "hybrid": 0.13806747353867774,
+          "als_fold_in": 0.13593394679782114,
+          "v1_als_untuned": 0.12486363258614566,
+          "v1_content": 0.029512590376464726
+        },
+        "recall_ci95": {
+          "popularity": [
+            0.04431745937308764,
+            0.07815217432364027
+          ],
+          "content": [
+            0.017970373140530207,
+            0.042435749605252204
+          ],
+          "item_knn": [
+            0.09391972737849702,
+            0.14084499633583403
+          ],
+          "als": [
+            0.11073983571692994,
+            0.16320338293178605
+          ],
+          "hybrid": [
+            0.11093669020043365,
+            0.16592665624079234
+          ],
+          "als_fold_in": [
+            0.11073983571692994,
+            0.16320338293178605
+          ],
+          "v1_als_untuned": [
+            0.09750665310547509,
+            0.1515297515166625
+          ],
+          "v1_content": [
+            0.017970373140530207,
+            0.042435749605252204
+          ]
+        }
+      },
+      "51+": {
+        "users": 322,
+        "recall": {
+          "popularity": 0.03560027418788494,
+          "content": 0.00831572004336373,
+          "item_knn": 0.053991319024604544,
+          "als": 0.05787668711810837,
+          "hybrid": 0.059075099676211607,
+          "als_fold_in": 0.0579090391157316,
+          "v1_als_untuned": 0.0500469464938634,
+          "v1_content": 0.00831572004336373
+        },
+        "recall_ci95": {
+          "popularity": [
+            0.029159089580114223,
+            0.04233281977502531
+          ],
+          "content": [
+            0.005118117950385899,
+            0.012116503039169217
+          ],
+          "item_knn": [
+            0.045492415295995306,
+            0.06285062862828819
+          ],
+          "als": [
+            0.048995984178025594,
+            0.06761848414340595
+          ],
+          "hybrid": [
+            0.04970374721492105,
+            0.06887302381042447
+          ],
+          "als_fold_in": [
+            0.04898686090804706,
+            0.06754633794091194
+          ],
+          "v1_als_untuned": [
+            0.04132392855219016,
+            0.05974971845491504
+          ],
+          "v1_content": [
+            0.005118117950385899,
+            0.012116503039169217
+          ]
+        }
+      }
+    },
+    "paired_differences": {
+      "hybrid_minus_als": {
+        "mean_diff": 0.0016780277892108992,
+        "ci95": [
+          -0.0025696284595240217,
+          0.005917972070713532
+        ]
+      },
+      "als_minus_popularity": {
+        "mean_diff": 0.04225079569763181,
+        "ci95": [
+          0.030125390661080474,
+          0.05473462082938353
+        ]
+      },
+      "hybrid_minus_popularity": {
+        "mean_diff": 0.04392882348684271,
+        "ci95": [
+          0.031908254337862166,
+          0.05637688596085475
+        ]
+      },
+      "als_minus_v1_als_untuned": {
+        "mean_diff": 0.00912546142247223,
+        "ci95": [
+          -0.000980856521064374,
+          0.019534408497446372
+        ]
+      },
+      "hybrid_minus_item_knn": {
+        "mean_diff": 0.010014601412979968,
+        "ci95": [
+          0.0029802325068812815,
+          0.01786819625106836
+        ]
+      }
+    },
+    "seed_stability": [
+      {
+        "seed": 42,
+        "als": 0.09141274283290776,
+        "hybrid": 0.09309077062211867
+      },
+      {
+        "seed": 43,
+        "als": 0.09204551874749375,
+        "hybrid": 0.09398084507429812
+      },
+      {
+        "seed": 44,
+        "als": 0.09230480979748798,
+        "hybrid": 0.09506507824556903
+      },
+      {
+        "seed": 45,
+        "als": 0.090130596008229,
+        "hybrid": 0.09318879060930142
+      },
+      {
+        "seed": 46,
+        "als": 0.08891515167952373,
+        "hybrid": 0.09336672337995355
+      }
+    ]
+  },
+  "discovery_tradeoff": {
+    "familiar": {
+      "popularity_weight": 0.25,
+      "recall": 0.09309077062211867,
+      "precision": 0.09493243243243243,
+      "ndcg": 0.1234181659651306,
+      "hit": 0.4814189189189189,
+      "diversity": 0.7870586725795059,
+      "pop_pct": 99.34315984313552,
+      "coverage": 0.038390474235269964,
+      "recall_ci95": [
+        0.08037461642130551,
+        0.10631807650736176
+      ]
+    },
+    "balanced": {
+      "popularity_weight": 0.0,
+      "recall": 0.09490226500708225,
+      "precision": 0.0972972972972973,
+      "ndcg": 0.1254988120614017,
+      "hit": 0.4983108108108108,
+      "diversity": 0.7787854142020809,
+      "pop_pct": 98.99475560317168,
+      "coverage": 0.04937384520632314,
+      "recall_ci95": [
+        0.08227765227438408,
+        0.10789431639950374
+      ]
+    },
+    "adventurous": {
+      "popularity_weight": -0.5,
+      "recall": 0.09525850053590061,
+      "precision": 0.08868243243243243,
+      "ndcg": 0.11414514086216804,
+      "hit": 0.4864864864864865,
+      "diversity": 0.7593787144828812,
+      "pop_pct": 98.06344549720352,
+      "coverage": 0.07134058714842947,
+      "recall_ci95": [
+        0.082674099223254,
+        0.10863736203078579
+      ]
+    },
+    "off_the_beaten_path": {
+      "popularity_weight": -1.0,
+      "recall": 0.0884717999344586,
+      "precision": 0.07550675675675675,
+      "ndcg": 0.10134256619847544,
+      "hit": 0.46283783783783783,
+      "diversity": 0.7351196055362723,
+      "pop_pct": 96.88677729142678,
+      "coverage": 0.08940669267090946,
+      "recall_ci95": [
+        0.07580444187357668,
+        0.10177433278021752
+      ]
+    }
+  },
+  "cold_start": {
+    "3": {
+      "users": 592,
+      "users_with_a_like_in_first_k": 502,
+      "mean_likes_in_first_k": 1.6638513513513513,
+      "systems": {
+        "popularity": {
+          "recall": 0.04997767735457689,
+          "precision": 0.061317567567567566,
+          "ndcg": 0.07938413323249151,
+          "hit": 0.3260135135135135,
+          "diversity": 0.7777601519268186,
+          "pop_pct": 99.88715728553566,
+          "coverage": 0.009238349414904538,
+          "recall_ci95": [
+            0.041461249611052735,
+            0.05872790239014654
+          ]
+        },
+        "content": {
+          "recall": 0.014958900766109236,
+          "precision": 0.019425675675675675,
+          "ndcg": 0.02468541242949232,
+          "hit": 0.11486486486486487,
+          "diversity": 0.5431614804531472,
+          "pop_pct": 65.82652981861217,
+          "coverage": 0.1790186819954835,
+          "recall_ci95": [
+            0.01058106828539078,
+            0.020383242455056193
+          ]
+        },
+        "item_knn": {
+          "recall": 0.04736617167902349,
+          "precision": 0.04763513513513514,
+          "ndcg": 0.06375041681952957,
+          "hit": 0.28040540540540543,
+          "diversity": 0.7672399455732789,
+          "pop_pct": 93.75458047841046,
+          "coverage": 0.14381030589201396,
+          "recall_ci95": [
+            0.03888628495576577,
+            0.057063594094128416
+          ]
+        },
+        "als": {
+          "recall": 0.05066104360834945,
+          "precision": 0.050506756756756754,
+          "ndcg": 0.0675956429853303,
+          "hit": 0.31756756756756754,
+          "diversity": 0.7705830248538582,
+          "pop_pct": 98.86082850275812,
+          "coverage": 0.059843974543214946,
+          "recall_ci95": [
+            0.041866955952405624,
+            0.06077873984545739
+          ]
+        },
+        "hybrid": {
+          "recall": 0.051217155145828086,
+          "precision": 0.05101351351351352,
+          "ndcg": 0.06779433925043535,
+          "hit": 0.3125,
+          "diversity": 0.7631952054868723,
+          "pop_pct": 98.19809245418858,
+          "coverage": 0.0716485321289263,
+          "recall_ci95": [
+            0.04245323119342885,
+            0.06134063771485172
+          ]
+        }
+      }
+    },
+    "5": {
+      "users": 592,
+      "users_with_a_like_in_first_k": 543,
+      "mean_likes_in_first_k": 2.7246621621621623,
+      "systems": {
+        "popularity": {
+          "recall": 0.04997767735457689,
+          "precision": 0.061317567567567566,
+          "ndcg": 0.07938413323249151,
+          "hit": 0.3260135135135135,
+          "diversity": 0.7777601519268186,
+          "pop_pct": 99.88715728553566,
+          "coverage": 0.009238349414904538,
+          "recall_ci95": [
+            0.041461249611052735,
+            0.05872790239014654
+          ]
+        },
+        "content": {
+          "recall": 0.013846991976390676,
+          "precision": 0.014695945945945948,
+          "ndcg": 0.019080963603861637,
+          "hit": 0.10472972972972973,
+          "diversity": 0.5392022325355658,
+          "pop_pct": 63.55291488363936,
+          "coverage": 0.1856908232395812,
+          "recall_ci95": [
+            0.00932164758767256,
+            0.01872061092586204
+          ]
+        },
+        "item_knn": {
+          "recall": 0.04727224141352642,
+          "precision": 0.045101351351351356,
+          "ndcg": 0.059953386437563545,
+          "hit": 0.28885135135135137,
+          "diversity": 0.7677425193050194,
+          "pop_pct": 93.27647015210745,
+          "coverage": 0.1418599876822008,
+          "recall_ci95": [
+            0.038722231482638925,
+            0.05592912453423295
+          ]
+        },
+        "als": {
+          "recall": 0.054591575909737934,
+          "precision": 0.052871621621621616,
+          "ndcg": 0.07082471395905364,
+          "hit": 0.32094594594594594,
+          "diversity": 0.7679396807521808,
+          "pop_pct": 98.81155682898857,
+          "coverage": 0.05881749127489222,
+          "recall_ci95": [
+            0.04503725674638693,
+            0.06520355279336378
+          ]
+        },
+        "hybrid": {
+          "recall": 0.05556180305935461,
+          "precision": 0.05523648648648649,
+          "ndcg": 0.07337597247644448,
+          "hit": 0.34628378378378377,
+          "diversity": 0.7659875906750907,
+          "pop_pct": 98.48217417098381,
+          "coverage": 0.06723465407513858,
+          "recall_ci95": [
+            0.04681360675016952,
+            0.06506379582508316
+          ]
+        }
+      }
+    },
+    "10": {
+      "users": 592,
+      "users_with_a_like_in_first_k": 579,
+      "mean_likes_in_first_k": 5.434121621621622,
+      "systems": {
+        "popularity": {
+          "recall": 0.04997767735457689,
+          "precision": 0.061317567567567566,
+          "ndcg": 0.07938413323249151,
+          "hit": 0.3260135135135135,
+          "diversity": 0.7777601519268186,
+          "pop_pct": 99.88715728553566,
+          "coverage": 0.009238349414904538,
+          "recall_ci95": [
+            0.041461249611052735,
+            0.05872790239014654
+          ]
+        },
+        "content": {
+          "recall": 0.01070836357952398,
+          "precision": 0.010810810810810811,
+          "ndcg": 0.013886510317265238,
+          "hit": 0.08783783783783784,
+          "diversity": 0.5326923284214952,
+          "pop_pct": 62.039161488816546,
+          "coverage": 0.1827140217614453,
+          "recall_ci95": [
+            0.007126239887818198,
+            0.014670202429764252
+          ]
+        },
+        "item_knn": {
+          "recall": 0.05182158914601654,
+          "precision": 0.05016891891891893,
+          "ndcg": 0.06433020917779932,
+          "hit": 0.2989864864864865,
+          "diversity": 0.7688121197496197,
+          "pop_pct": 93.90678519171638,
+          "coverage": 0.12882365017450215,
+          "recall_ci95": [
+            0.041945323872940546,
+            0.06179802733721592
+          ]
+        },
+        "als": {
+          "recall": 0.05763198382957031,
+          "precision": 0.05777027027027028,
+          "ndcg": 0.07491743561557222,
+          "hit": 0.34966216216216217,
+          "diversity": 0.7774350270183604,
+          "pop_pct": 98.79495427415178,
+          "coverage": 0.05912543625538904,
+          "recall_ci95": [
+            0.047806552089570624,
+            0.06824695664505168
+          ]
+        },
+        "hybrid": {
+          "recall": 0.06365684537348171,
+          "precision": 0.062331081081081076,
+          "ndcg": 0.08188796112706999,
+          "hit": 0.3733108108108108,
+          "diversity": 0.7743408289241622,
+          "pop_pct": 98.71403396451795,
+          "coverage": 0.0641552042701704,
+          "recall_ci95": [
+            0.05299566564904398,
+            0.07476728620172515
+          ]
+        }
+      }
+    },
+    "20": {
+      "users": 592,
+      "users_with_a_like_in_first_k": 587,
+      "mean_likes_in_first_k": 11.238175675675675,
+      "systems": {
+        "popularity": {
+          "recall": 0.04997767735457689,
+          "precision": 0.061317567567567566,
+          "ndcg": 0.07938413323249151,
+          "hit": 0.3260135135135135,
+          "diversity": 0.7777601519268186,
+          "pop_pct": 99.88715728553566,
+          "coverage": 0.009238349414904538,
+          "recall_ci95": [
+            0.041461249611052735,
+            0.05872790239014654
+          ]
+        },
+        "content": {
+          "recall": 0.012710507324489431,
+          "precision": 0.012331081081081082,
+          "ndcg": 0.01539173232527095,
+          "hit": 0.10135135135135136,
+          "diversity": 0.4970040391915392,
+          "pop_pct": 62.0398479990057,
+          "coverage": 0.14617121740915623,
+          "recall_ci95": [
+            0.0088880608475678,
+            0.01679010027152386
+          ]
+        },
+        "item_knn": {
+          "recall": 0.06551093899189746,
+          "precision": 0.06554054054054054,
+          "ndcg": 0.08338138273107723,
+          "hit": 0.3902027027027027,
+          "diversity": 0.775882974424641,
+          "pop_pct": 96.5468111618145,
+          "coverage": 0.08971463765140628,
+          "recall_ci95": [
+            0.05547731966886193,
+            0.07609341884368187
+          ]
+        },
+        "als": {
+          "recall": 0.0692457985961087,
+          "precision": 0.07077702702702703,
+          "ndcg": 0.09082117897097891,
+          "hit": 0.40033783783783783,
+          "diversity": 0.7776208093916427,
+          "pop_pct": 99.14652235443528,
+          "coverage": 0.04855265859166496,
+          "recall_ci95": [
+            0.05878679891708422,
+            0.08063235800971284
+          ]
+        },
+        "hybrid": {
+          "recall": 0.07343431393810415,
+          "precision": 0.07381756756756758,
+          "ndcg": 0.0941048193924209,
+          "hit": 0.4189189189189189,
+          "diversity": 0.776514850889851,
+          "pop_pct": 99.22222248283592,
+          "coverage": 0.04629439540135496,
+          "recall_ci95": [
+            0.06242584554027096,
+            0.08504215862421448
+          ]
+        }
+      }
+    }
+  },
+  "global_time_split": {
+    "test_cutoff_date_utc": "2016-03-22",
+    "users_evaluated": 28,
+    "train_ratings": 80668,
+    "test_ratings": 20168,
+    "share_of_test_likes_on_movies_with_zero_training_likes": 0.17392236757452284,
+    "systems": {
+      "popularity": {
+        "recall": 0.038444482735649585,
+        "precision": 0.08571428571428573,
+        "ndcg": 0.09699135553329584,
+        "hit": 0.32142857142857145,
+        "diversity": 0.7927157344419248,
+        "pop_pct": 99.74883324759347,
+        "coverage": 0.007288031205091357,
+        "recall_ci95": [
+          0.009062035292951324,
+          0.0788488625151657
+        ]
+      },
+      "content": {
+        "recall": 0.0002726281352235551,
+        "precision": 0.0035714285714285718,
+        "ndcg": 0.002479686497742045,
+        "hit": 0.03571428571428571,
+        "diversity": 0.4281836924098829,
+        "pop_pct": 53.04574271610805,
+        "coverage": 0.013857524122356805,
+        "recall_ci95": [
+          0.0,
+          0.0008178844056706652
+        ]
+      },
+      "item_knn": {
+        "recall": 0.046238935645205766,
+        "precision": 0.09642857142857143,
+        "ndcg": 0.09575015227947967,
+        "hit": 0.4642857142857143,
+        "diversity": 0.7828004535147393,
+        "pop_pct": 97.66982786996024,
+        "coverage": 0.014062820776021352,
+        "recall_ci95": [
+          0.017929114281766984,
+          0.08066740425424448
+        ]
+      },
+      "als": {
+        "recall": 0.03770594809981364,
+        "precision": 0.07857142857142858,
+        "ndcg": 0.09195543330628904,
+        "hit": 0.42857142857142855,
+        "diversity": 0.7948459366911746,
+        "pop_pct": 97.93705122811454,
+        "coverage": 0.017244918907821802,
+        "recall_ci95": [
+          0.014112902577668469,
+          0.06875064111127023
+        ]
+      },
+      "hybrid": {
+        "recall": 0.04401186440572995,
+        "precision": 0.09642857142857143,
+        "ndcg": 0.1075032381634876,
+        "hit": 0.5,
+        "diversity": 0.7765069344236011,
+        "pop_pct": 98.96813229152134,
+        "coverage": 0.014370765756518168,
+        "recall_ci95": [
+          0.01730100653084026,
+          0.07741150411587956
+        ]
+      }
+    }
+  },
+  "faiss": {
+    "items": 9742,
+    "dims": 32,
+    "queries": 592,
+    "flat_top10_identical_to_numpy": 0.9966216216216216,
+    "hnsw_top10_overlap_with_exact": 0.9883445945945944,
+    "search_only_latency_ms": {
+      "flat_top10": {
+        "p50_ms": 0.0419559999897956,
+        "p95_ms": 0.08413620002443167
+      },
+      "flat_full_catalog_v1": {
+        "p50_ms": 1.1306689999912578,
+        "p95_ms": 1.4313514500258862
+      },
+      "hnsw_top10": {
+        "p50_ms": 0.0481440000044131,
+        "p95_ms": 0.07447244998388672
+      }
+    },
+    "note": "Latency is the FAISS call alone (single query, 1 CPU thread), not an HTTP request."
+  }
+}

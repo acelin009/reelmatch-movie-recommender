@@ -1,0 +1,9 @@
+.venv
+**/node_modules
+frontend/dist
+data
+demo.sqlite3
+**/__pycache__
+.git
+legacy
+tests
